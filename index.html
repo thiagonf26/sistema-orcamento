@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Th-FDrums | Sistema de Orçamento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <div id="notification-container" class="fixed top-5 right-5 z-50"></div>
+
+    <header class="bg-slate-900 text-white p-4 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2 cursor-pointer" onclick="setCurrentView('shop')">
+                <i data-lucide="package" class="text-emerald-500"></i> Th-FDrums
+            </h1>
+            <button onclick="setIsCartOpen(true)" class="relative p-2">
+                <i data-lucide="shopping-cart"></i>
+                <span id="cart-badge" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main" class="max-w-6xl mx-auto p-4 py-12"></main>
+
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 flex justify-end hidden z-50" onclick="setIsCartOpen(false)">
+        <div class="bg-white w-full max-w-sm h-full p-6 flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-xl">Seu Carrinho</h3>
+                <button onclick="setIsCartOpen(false)"><i data-lucide="x"></i></button>
+            </div>
+            <div id="cart-items" class="flex-grow space-y-4 overflow-y-auto"></div>
+            <button onclick="handleCartCheckout()" class="w-full bg-slate-900 text-white p-4 rounded-xl font-bold">Finalizar Orçamento</button>
+        </div>
+    </div>
+
+    <script>
+        const PRODUCTS = [
+            { id: 1, name: 'Módulo de 14 Canais', price: 800.00, description: 'Controlador MIDI puro (não armazena sons). Desenvolvido para transformar seu PC e VSTs (Addictive Drums, EZdrummer) no cérebro da sua bateria.', specs: ['14 canais independentes', 'Resposta ultrarrápida (baixa latência)', '100% Plug and Play', 'Já configurado e pronto para tocar'] },
+            { id: 2, name: 'Trigger Simples', price: 120.00, description: 'Sensor de alta precisão para captação da pele de caixa, tons e surdo.', specs: ['Captação de pele (1 zona)', 'Alta sensibilidade', 'Instalação simples'] },
+            { id: 3, name: 'Trigger de Bumbo', price: 150.00, description: 'Sistema robusto para bumbo. Na confirmação da compra, solicitamos foto do seu aro para ajuste perfeito.', specs: ['Aplicação direta no aro', 'Construção reforçada', 'Alta durabilidade'] },
+            { id: 4, name: 'Suporte do Módulo', price: 85.00, description: 'Suporte fabricado sob medida para encaixe preciso em clamp de 25mm.', specs: ['Encaixe para clamp 25mm', 'Fabricação sob medida', 'Estabilidade garantida'] }
+        ];
+
+        let cart = [];
+        let currentView = 'shop';
+        let paymentPreference = 'pix';
+        let formData = { name: '', cpf: '', cep: '', whatsapp: '' };
+
+        function formatCurrency(val) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val); }
+
+        function updateFormData(field, value) { formData[field] = value; }
+
+        function render() {
+            const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const tax = paymentPreference === 'card' ? subtotal * 0.0498 : 0;
+            const total = subtotal + tax;
+
+            document.getElementById('cart-badge').innerText = totalItems;
+            document.getElementById('cart-badge').classList.toggle('hidden', totalItems === 0);
+
+            const main = document.getElementById('main');
+            if (currentView === 'shop') {
+                main.innerHTML = `
+                    <div class="space-y-12">
+                        <section class="text-center max-w-3xl mx-auto">
+                            <h2 class="text-4xl font-bold mb-4">Gravação de Estúdio sem complicação</h2>
+                            <p class="text-slate-600 mb-6">Nosso controlador MIDI permite que você use seus VSTs favoritos com resposta profissional.</p>
+                            <div class="bg-emerald-100 p-6 rounded-2xl border border-emerald-200">
+                                <p class="font-semibold text-emerald-900"><i data-lucide="message-square" class="inline mr-2"></i> Sistema inteligente de orçamento via WhatsApp.</p>
+                            </div>
+                        </section>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            ${PRODUCTS.map(p => `
+                                <div class="bg-white p-6 rounded-2xl border shadow-sm flex flex-col">
+                                    <h3 class="font-bold text-lg mb-2">${p.name}</h3>
+                                    <p class="text-sm text-slate-500 mb-4 flex-grow">${p.description}</p>
+                                    <button onclick="addToCart(${p.id})" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700">Adicionar</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                main.innerHTML = `
+                    <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
+                            <h2 class="text-2xl font-bold mb-6">Finalizar Orçamento</h2>
+                            <div class="space-y-4 mb-6">
+                                <input placeholder="Nome Completo" value="${formData.name}" class="w-full border p-4 rounded-xl" oninput="updateFormData('name', this.value)">
+                                <input placeholder="CPF" value="${formData.cpf}" class="w-full border p-4 rounded-xl" oninput="updateFormData('cpf', this.value)">
+                                <input placeholder="CEP" value="${formData.cep}" class="w-full border p-4 rounded-xl" oninput="updateFormData('cep', this.value)">
+                                <input placeholder="WhatsApp" value="${formData.whatsapp}" class="w-full border p-4 rounded-xl" oninput="updateFormData('whatsapp', this.value)">
+                            </div>
+                            <div class="flex gap-4">
+                                <button onclick="setPayment('pix')" class="flex-1 p-4 rounded-xl border-2 font-bold ${paymentPreference === 'pix' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200'}">PIX</button>
+                                <button onclick="setPayment('card')" class="flex-1 p-4 rounded-xl border-2 font-bold ${paymentPreference === 'card' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200'}">Cartão (+4,98%)</button>
+                            </div>
+                            <button onclick="handleCheckout()" class="w-full mt-6 bg-emerald-600 text-white p-4 rounded-xl font-bold">Finalizar Orçamento</button>
+                        </div>
+                        <div class="bg-slate-900 text-white p-8 rounded-3xl h-fit">
+                            <h2 class="text-xl font-bold mb-6">Resumo do Pedido</h2>
+                            <div class="space-y-3 mb-6">${cart.map(i => `<div class="flex justify-between border-b border-slate-700 pb-2"><span>${i.quantity}x ${i.name}</span><span class="font-bold">${formatCurrency(i.price * i.quantity)}</span></div>`).join('')}</div>
+                            <div class="space-y-2 text-slate-300">
+                                <div class="flex justify-between"><span>Subtotal</span><span>${formatCurrency(subtotal)}</span></div>
+                                <div class="flex justify-between text-emerald-400"><span>Taxa ${paymentPreference === 'card' ? '(4,98%)' : '(0%)'}</span><span>${formatCurrency(tax)}</span></div>
+                                <div class="flex justify-between text-white text-2xl font-bold pt-4 border-t border-slate-700"><span>Total</span><span>${formatCurrency(total)}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            renderCartItems();
+            lucide.createIcons();
+        }
+
+        function renderCartItems() {
+            document.getElementById('cart-items').innerHTML = cart.map(i => `
+                <div class="flex justify-between items-center border-b pb-2">
+                    <div><p class="font-bold">${i.name}</p><div class="flex items-center gap-2"><button onclick="updateQty(${i.id}, -1)"><i data-lucide="minus" class="w-4"></i></button><span>${i.quantity}</span><button onclick="updateQty(${i.id}, 1)"><i data-lucide="plus" class="w-4"></i></button></div></div>
+                    <button onclick="removeFromCart(${i.id})"><i data-lucide="trash-2" class="text-red-500"></i></button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addToCart(id) {
+            const prod = PRODUCTS.find(p => p.id === id);
+            const exists = cart.find(i => i.id === id);
+            if (exists) exists.quantity++; else cart.push({...prod, quantity: 1});
+            render();
+            const n = document.createElement('div');
+            n.className = 'bg-emerald-600 text-white p-4 rounded-xl shadow-lg animate-bounce';
+            n.innerHTML = `<i data-lucide="check-circle" class="inline mr-2"></i> ${prod.name} adicionado!`;
+            document.getElementById('notification-container').appendChild(n);
+            setTimeout(() => n.remove(), 3000);
+            lucide.createIcons();
+        }
+
+        function updateQty(id, d) { const item = cart.find(i => i.id === id); if(item) { item.quantity = Math.max(1, item.quantity + d); render(); } }
+        function removeFromCart(id) { cart = cart.filter(i => i.id !== id); render(); }
+        function setPayment(p) { paymentPreference = p; render(); }
+        function setCurrentView(v) { currentView = v; setIsCartOpen(false); render(); }
+        function setIsCartOpen(s) { document.getElementById('cart-overlay').classList.toggle('hidden', !s); }
+        function handleCartCheckout() { setIsCartOpen(false); setCurrentView('checkout'); }
+
+        function handleCheckout() {
+            const subtotal = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+            const tax = paymentPreference === 'card' ? subtotal * 0.0498 : 0;
+            const total = subtotal + tax;
+
+            let text = `*Orçamento Th-FDrums*\n\n`;
+            text += `*Cliente:* ${formData.name} (CPF: ${formData.cpf})\n*CEP:* ${formData.cep}\n*WhatsApp:* ${formData.whatsapp}\n\n`;
+            text += `*Itens:*\n`;
+            cart.forEach(i => text += `• ${i.quantity}x ${i.name} (${formatCurrency(i.price * i.quantity)})\n`);
+            text += `\n*Pagamento:* ${paymentPreference === 'pix' ? 'PIX' : 'Cartão (+4,98%)'}\n`;
+            text += `*Subtotal:* ${formatCurrency(subtotal)}\n`;
+            text += `*Total Final:* ${formatCurrency(total)}\n\n`;
+            text += `Aguardo instruções de frete e pagamento.`;
+
+            window.open(`https://api.whatsapp.com/send?phone=5521964809638&text=${encodeURIComponent(text)}`);
+        }
+
+        render();
+    </script>
+</body>
+</html>
+
