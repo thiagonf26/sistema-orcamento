@@ -45,12 +45,12 @@
     </div>
 
     <script>
-        // Banco de Dados de Produtos
+        // Banco de Dados de Produtos (Sem exibição de preços)
         const PRODUCTS = [
-            { id: 1, name: 'Módulo de 14 Canais', price: 800.00, description: 'Controlador MIDI puro (não armazena sons). Desenvolvido para transformar seu PC e VSTs (Addictive Drums, EZdrummer) no cérebro da sua bateria.', specs: ['14 canais independentes', 'Resposta ultrarrápida (baixa latência)', '100% Plug and Play', 'Já configurado e pronto para tocar'] },
-            { id: 2, name: 'Trigger Simples', price: 120.00, description: 'Sensor de alta precisão para captação da pele de caixa, tons e surdo.', specs: ['Captação de pele (1 zona)', 'Alta sensibilidade', 'Instalação simples'] },
-            { id: 3, name: 'Trigger de Bumbo', price: 150.00, description: 'Sistema robusto para bumbo. Na confirmação da compra, solicitamos foto do seu aro para ajuste perfeito.', specs: ['Aplicação direta no aro', 'Construção reforçada', 'Alta durabilidade'] },
-            { id: 4, name: 'Suporte do Módulo', price: 85.00, description: 'Suporte fabricado sob medida para encaixe preciso em clamp de 25mm.', specs: ['Encaixe para clamp 25mm', 'Fabricação sob medida', 'Estabilidade garantida'] }
+            { id: 1, name: 'Módulo de 14 Canais', description: 'Controlador MIDI puro (não armazena sons). Desenvolvido para transformar seu PC e VSTs (Addictive Drums, EZdrummer) no cérebro da sua bateria.', specs: ['14 canais independentes', 'Resposta ultrarrápida (baixa latência)', '100% Plug and Play', 'Já configurado e pronto para tocar'] },
+            { id: 2, name: 'Trigger Simples', description: 'Sensor de alta precisão para captação da pele de caixa, tons e surdo.', specs: ['Captação de pele (1 zona)', 'Alta sensibilidade', 'Instalação simples'] },
+            { id: 3, name: 'Trigger de Bumbo', description: 'Sistema robusto para bumbo. Na confirmação da compra, solicitamos foto do seu aro para ajuste perfeito.', specs: ['Aplicação direta no aro', 'Construção reforçada', 'Alta durabilidade'] },
+            { id: 4, name: 'Suporte do Módulo', description: 'Suporte fabricado sob medida para encaixe preciso em clamp de 25mm.', specs: ['Encaixe para clamp 25mm', 'Fabricação sob medida', 'Estabilidade garantida'] }
         ];
 
         let cart = [];
@@ -58,15 +58,10 @@
         let paymentPreference = 'pix';
         let formData = { name: '', cpf: '', cep: '', whatsapp: '' };
 
-        function formatCurrency(val) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val); }
-
         function updateFormData(field, value) { formData[field] = value; }
 
         function render() {
-            const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
             const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
-            const tax = paymentPreference === 'card' ? subtotal * 0.0498 : 0;
-            const total = subtotal + tax;
 
             document.getElementById('cart-badge').innerText = totalItems;
             document.getElementById('cart-badge').classList.toggle('hidden', totalItems === 0);
@@ -134,11 +129,10 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                 ${PRODUCTS.map(p => `
                                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col hover:shadow-md transition-shadow">
-                                        <h4 class="font-bold text-xl mb-1">${p.name}</h4>
-                                        <p class="text-emerald-600 font-extrabold text-lg mb-4">${formatCurrency(p.price)}</p>
+                                        <h4 class="font-bold text-xl mb-3">${p.name}</h4>
                                         <p class="text-sm text-slate-600 mb-4">${p.description}</p>
                                         
-                                        <!-- Especificações agora visíveis de forma didática -->
+                                        <!-- Especificações -->
                                         <ul class="space-y-2 mb-6 flex-grow">
                                             ${p.specs.map(spec => `
                                                 <li class="flex items-start gap-2 text-sm text-slate-700">
@@ -148,7 +142,7 @@
                                             `).join('')}
                                         </ul>
 
-                                        <button onclick="addToCart(${p.id})" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors flex justify-center items-center gap-2">
+                                        <button onclick="addToCart(${p.id})" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors flex justify-center items-center gap-2 mt-auto">
                                             <i data-lucide="plus-circle" class="w-5 h-5"></i> Adicionar
                                         </button>
                                     </div>
@@ -168,7 +162,7 @@
                         <div class="grid lg:grid-cols-2 gap-8">
                             <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
                                 <h2 class="text-2xl font-bold mb-2">Finalizar Orçamento</h2>
-                                <p class="text-slate-500 mb-6 text-sm">Preencha seus dados para enviarmos o orçamento completo via WhatsApp.</p>
+                                <p class="text-slate-500 mb-6 text-sm">Preencha seus dados para que nossa IA envie os valores e condições no WhatsApp.</p>
                                 
                                 <div class="space-y-4 mb-8">
                                     <div>
@@ -191,7 +185,7 @@
                                     </div>
                                 </div>
 
-                                <h3 class="text-lg font-bold mb-4">Forma de Pagamento</h3>
+                                <h3 class="text-lg font-bold mb-4">Preferência de Pagamento</h3>
                                 <div class="flex gap-4">
                                     <button onclick="setPayment('pix')" class="flex-1 p-4 rounded-xl border-2 font-bold flex flex-col items-center gap-2 transition-colors ${paymentPreference === 'pix' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}">
                                         <i data-lucide="banknote" class="${paymentPreference === 'pix' ? 'text-emerald-600' : ''}"></i> PIX
@@ -202,30 +196,28 @@
                                 </div>
                                 
                                 <button onclick="handleCheckout()" class="w-full mt-8 bg-emerald-600 hover:bg-emerald-700 transition-colors text-white p-4 rounded-xl font-bold text-lg flex justify-center items-center gap-2 shadow-lg shadow-emerald-600/30">
-                                    Enviar para WhatsApp <i data-lucide="send" class="w-5 h-5"></i>
+                                    Solicitar Valores no WhatsApp <i data-lucide="send" class="w-5 h-5"></i>
                                 </button>
                             </div>
 
                             <div class="bg-slate-900 text-white p-8 rounded-3xl h-fit sticky top-24 shadow-xl">
-                                <h2 class="text-xl font-bold mb-6 flex items-center gap-2"><i data-lucide="receipt"></i> Resumo do Pedido</h2>
+                                <h2 class="text-xl font-bold mb-6 flex items-center gap-2"><i data-lucide="list-checks"></i> Itens do Orçamento</h2>
                                 ${cart.length === 0 
                                     ? '<p class="text-slate-400 italic mb-6">Seu carrinho está vazio.</p>' 
-                                    : `<div class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                                    : `<div class="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                                         ${cart.map(i => `
-                                            <div class="flex justify-between items-center border-b border-slate-700 pb-3">
-                                                <div class="flex flex-col">
-                                                    <span class="font-semibold">${i.name}</span>
-                                                    <span class="text-sm text-slate-400">Qtd: ${i.quantity}</span>
+                                            <div class="flex items-center gap-4 border-b border-slate-700 pb-4">
+                                                <div class="bg-slate-800 text-emerald-400 w-10 h-10 rounded-lg flex items-center justify-center font-bold shrink-0">
+                                                    ${i.quantity}x
                                                 </div>
-                                                <span class="font-bold text-emerald-400">${formatCurrency(i.price * i.quantity)}</span>
+                                                <span class="font-semibold text-lg">${i.name}</span>
                                             </div>
                                         `).join('')}
                                        </div>`
                                 }
-                                <div class="space-y-3 text-slate-300 bg-slate-800 p-4 rounded-xl">
-                                    <div class="flex justify-between items-center"><span>Subtotal</span><span class="font-semibold">${formatCurrency(subtotal)}</span></div>
-                                    <div class="flex justify-between items-center text-rose-400"><span>Acréscimo ${paymentPreference === 'card' ? '(4,98%)' : '(0%)'}</span><span class="font-semibold">${formatCurrency(tax)}</span></div>
-                                    <div class="flex justify-between items-center text-white text-2xl font-bold pt-4 border-t border-slate-700 mt-2"><span>Total</span><span class="text-emerald-400">${formatCurrency(total)}</span></div>
+                                <div class="mt-6 bg-slate-800 p-4 rounded-xl text-center text-sm text-slate-300">
+                                    <i data-lucide="info" class="inline w-4 h-4 mr-1 text-emerald-400"></i>
+                                    Os valores e o cálculo de frete serão enviados diretamente no seu WhatsApp pelo nosso atendimento.
                                 </div>
                             </div>
                         </div>
@@ -249,8 +241,7 @@
                 container.innerHTML = cart.map(i => `
                     <div class="flex justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100">
                         <div>
-                            <p class="font-bold text-slate-800">${i.name}</p>
-                            <p class="text-emerald-600 font-semibold text-sm mb-2">${formatCurrency(i.price)}</p>
+                            <p class="font-bold text-slate-800 mb-2">${i.name}</p>
                             <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-lg w-fit p-1">
                                 <button onclick="updateQty(${i.id}, -1)" class="p-1 hover:bg-slate-100 rounded text-slate-600"><i data-lucide="minus" class="w-4 h-4"></i></button>
                                 <span class="font-bold w-4 text-center">${i.quantity}</span>
@@ -336,25 +327,18 @@
                 return;
             }
 
-            const subtotal = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
-            const tax = paymentPreference === 'card' ? subtotal * 0.0498 : 0;
-            const total = subtotal + tax;
-
-            // MENSAGEM COM EMOJIS ADICIONADA AQUI
-            let text = `🥁 *Orçamento Th-FDrums* 🥁\n\n`;
+            // MENSAGEM DO WHATSAPP OTIMIZADA PARA A IA (Sem preços)
+            let text = `🥁 *Solicitação de Orçamento - Th-FDrums* 🥁\n\n`;
             text += `👤 *Cliente:* ${formData.name}\n`;
             text += `🪪 *CPF:* ${formData.cpf}\n`;
             text += `📍 *CEP:* ${formData.cep}\n`;
             text += `📱 *WhatsApp:* ${formData.whatsapp}\n\n`;
             text += `📦 *Itens do Pedido:*\n`;
             
-            cart.forEach(i => text += ` ▫️ ${i.quantity}x ${i.name} (${formatCurrency(i.price * i.quantity)})\n`);
+            cart.forEach(i => text += ` ▫️ ${i.quantity}x ${i.name}\n`);
             
-            text += `\n💳 *Forma de Pagamento:* ${paymentPreference === 'pix' ? 'PIX ❇️' : 'Cartão (+4,98%) 💳'}\n`;
-            text += `📊 *Subtotal:* ${formatCurrency(subtotal)}\n`;
-            if(tax > 0) text += `📈 *Acréscimo Cartão:* ${formatCurrency(tax)}\n`;
-            text += `💰 *Total Final:* ${formatCurrency(total)}\n\n`;
-            text += `🚚 Aguardo instruções para o cálculo do frete e pagamento.`;
+            text += `\n💳 *Preferência de Pagamento:* ${paymentPreference === 'pix' ? 'PIX ❇️' : 'Cartão (Taxa de +4,98%) 💳'}\n\n`;
+            text += `🤖 Aguardo o envio dos valores, cálculo de frete e instruções para finalizar o pedido.`;
 
             // Abre o link do WhatsApp
             window.open(`https://api.whatsapp.com/send?phone=5521964809638&text=${encodeURIComponent(text)}`);
