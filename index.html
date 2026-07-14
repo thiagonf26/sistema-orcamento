@@ -9,34 +9,43 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800">
 
-    <div id="notification-container" class="fixed top-5 right-5 z-50"></div>
+    <!-- Notificações -->
+    <div id="notification-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
 
+    <!-- Cabeçalho -->
     <header class="bg-slate-900 text-white p-4 sticky top-0 z-40 shadow-lg">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold flex items-center gap-2 cursor-pointer" onclick="setCurrentView('shop')">
+            <h1 class="text-xl font-bold flex items-center gap-2 cursor-pointer transition-colors hover:text-emerald-400" onclick="setCurrentView('shop')">
                 <i data-lucide="package" class="text-emerald-500"></i> Th-FDrums
             </h1>
-            <button onclick="setIsCartOpen(true)" class="relative p-2">
+            <button onclick="setIsCartOpen(true)" class="relative p-2 hover:bg-slate-800 rounded-full transition-colors">
                 <i data-lucide="shopping-cart"></i>
                 <span id="cart-badge" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
             </button>
         </div>
     </header>
 
+    <!-- Conteúdo Principal -->
     <main id="main" class="max-w-6xl mx-auto p-4 py-12"></main>
 
-    <div id="cart-overlay" class="fixed inset-0 bg-black/50 flex justify-end hidden z-50" onclick="setIsCartOpen(false)">
-        <div class="bg-white w-full max-w-sm h-full p-6 flex flex-col" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="font-bold text-xl">Seu Carrinho</h3>
-                <button onclick="setIsCartOpen(false)"><i data-lucide="x"></i></button>
+    <!-- Sidebar do Carrinho -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-end hidden z-50 transition-opacity" onclick="setIsCartOpen(false)">
+        <div class="bg-white w-full max-w-md h-full p-6 flex flex-col shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6 pb-4 border-b">
+                <h3 class="font-bold text-2xl flex items-center gap-2"><i data-lucide="shopping-bag"></i> Seu Carrinho</h3>
+                <button onclick="setIsCartOpen(false)" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"><i data-lucide="x"></i></button>
             </div>
-            <div id="cart-items" class="flex-grow space-y-4 overflow-y-auto"></div>
-            <button onclick="handleCartCheckout()" class="w-full bg-slate-900 text-white p-4 rounded-xl font-bold">Finalizar Orçamento</button>
+            <div id="cart-items" class="flex-grow space-y-4 overflow-y-auto pr-2"></div>
+            <div class="pt-4 mt-4 border-t border-slate-100">
+                <button onclick="handleCartCheckout()" class="w-full bg-slate-900 hover:bg-slate-800 transition-colors text-white p-4 rounded-xl font-bold text-lg flex justify-center items-center gap-2">
+                    Avançar para Orçamento <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
+        // Banco de Dados de Produtos
         const PRODUCTS = [
             { id: 1, name: 'Módulo de 14 Canais', price: 800.00, description: 'Controlador MIDI puro (não armazena sons). Desenvolvido para transformar seu PC e VSTs (Addictive Drums, EZdrummer) no cérebro da sua bateria.', specs: ['14 canais independentes', 'Resposta ultrarrápida (baixa latência)', '100% Plug and Play', 'Já configurado e pronto para tocar'] },
             { id: 2, name: 'Trigger Simples', price: 120.00, description: 'Sensor de alta precisão para captação da pele de caixa, tons e surdo.', specs: ['Captação de pele (1 zona)', 'Alta sensibilidade', 'Instalação simples'] },
@@ -63,51 +72,161 @@
             document.getElementById('cart-badge').classList.toggle('hidden', totalItems === 0);
 
             const main = document.getElementById('main');
+            
             if (currentView === 'shop') {
                 main.innerHTML = `
-                    <div class="space-y-12">
-                        <section class="text-center max-w-3xl mx-auto">
-                            <h2 class="text-4xl font-bold mb-4">Gravação de Estúdio sem complicação</h2>
-                            <p class="text-slate-600 mb-6">Nosso controlador MIDI permite que você use seus VSTs favoritos com resposta profissional.</p>
-                            <div class="bg-emerald-100 p-6 rounded-2xl border border-emerald-200">
-                                <p class="font-semibold text-emerald-900"><i data-lucide="message-square" class="inline mr-2"></i> Sistema inteligente de orçamento via WhatsApp.</p>
+                    <div class="space-y-16">
+                        
+                        <!-- Seção Didática: O que é o produto -->
+                        <section class="max-w-4xl mx-auto space-y-8">
+                            <div class="text-center space-y-4">
+                                <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900">Gravação de Estúdio <span class="text-emerald-600">sem complicação</span></h2>
+                                <p class="text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">
+                                    Se você busca gravar baterias com qualidade de estúdio sem perder tempo com configurações chatas, esse equipamento foi feito exatamente pra isso. Ele é um <strong>controlador MIDI</strong> desenvolvido com foco em quem quer ter o melhor fluxo de trabalho usando VSTs.
+                                </p>
+                            </div>
+
+                            <div class="bg-blue-50 border border-blue-200 p-6 md:p-8 rounded-3xl shadow-sm flex flex-col md:flex-row gap-6 items-center">
+                                <div class="bg-blue-100 p-4 rounded-full shrink-0 text-blue-600">
+                                    <i data-lucide="cpu" class="w-10 h-10"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-blue-900 text-xl mb-2">Entenda o conceito: Módulo Controlador Puro</h3>
+                                    <p class="text-blue-800 leading-relaxed">
+                                        Um detalhe importante: ele <strong>não armazena sons internos</strong> e funciona exclusivamente conectado ao computador. A ideia é justamente que o seu PC e os seus plugins (Addictive Drums, EZdrummer, etc.) sejam o cérebro dos timbres, garantindo aquele som de estúdio sem latência.
+                                    </p>
+                                </div>
                             </div>
                         </section>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            ${PRODUCTS.map(p => `
-                                <div class="bg-white p-6 rounded-2xl border shadow-sm flex flex-col">
-                                    <h3 class="font-bold text-lg mb-2">${p.name}</h3>
-                                    <p class="text-sm text-slate-500 mb-4 flex-grow">${p.description}</p>
-                                    <button onclick="addToCart(${p.id})" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700">Adicionar</button>
+
+                        <!-- Benefícios / O que ele entrega -->
+                        <section class="max-w-5xl mx-auto">
+                            <h3 class="text-2xl font-bold text-center mb-8">Dá uma olhada no que ele entrega:</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-500 transition-colors">
+                                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4"><i data-lucide="sliders-horizontal"></i></div>
+                                    <h4 class="font-bold text-lg mb-2">14 Canais Independentes</h4>
+                                    <p class="text-sm text-slate-600">Espaço de sobra pra mapear o seu kit completo, sem abrir mão de nenhuma peça.</p>
                                 </div>
-                            `).join('')}
-                        </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-500 transition-colors">
+                                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4"><i data-lucide="mic-2"></i></div>
+                                    <h4 class="font-bold text-lg mb-2">Gravação Profissional</h4>
+                                    <p class="text-sm text-slate-600">Suporta gravação multitracks diretamente na sua DAW com resposta ultrarrápida.</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-500 transition-colors">
+                                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4"><i data-lucide="usb"></i></div>
+                                    <h4 class="font-bold text-lg mb-2">100% Plug and Play</h4>
+                                    <p class="text-sm text-slate-600">Conectou no computador, já é reconhecido como módulo de bateria. Sem drivers complexos.</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:border-emerald-500 transition-colors">
+                                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4"><i data-lucide="smile"></i></div>
+                                    <h4 class="font-bold text-lg mb-2">Zero dor de cabeça</h4>
+                                    <p class="text-sm text-slate-600">Ele já vai programado, configurado e pronto para você só plugar os cabos e tocar.</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <hr class="border-slate-200 max-w-3xl mx-auto">
+
+                        <!-- Loja de Produtos -->
+                        <section>
+                            <h3 class="text-3xl font-bold text-center mb-8">Monte seu Setup</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                ${PRODUCTS.map(p => `
+                                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col hover:shadow-md transition-shadow">
+                                        <h4 class="font-bold text-xl mb-1">${p.name}</h4>
+                                        <p class="text-emerald-600 font-extrabold text-lg mb-4">${formatCurrency(p.price)}</p>
+                                        <p class="text-sm text-slate-600 mb-4">${p.description}</p>
+                                        
+                                        <!-- Especificações agora visíveis de forma didática -->
+                                        <ul class="space-y-2 mb-6 flex-grow">
+                                            ${p.specs.map(spec => `
+                                                <li class="flex items-start gap-2 text-sm text-slate-700">
+                                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+                                                    <span>${spec}</span>
+                                                </li>
+                                            `).join('')}
+                                        </ul>
+
+                                        <button onclick="addToCart(${p.id})" class="w-full bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors flex justify-center items-center gap-2">
+                                            <i data-lucide="plus-circle" class="w-5 h-5"></i> Adicionar
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </section>
                     </div>
                 `;
             } else {
+                // Tela de Checkout
                 main.innerHTML = `
-                    <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
-                        <div class="bg-white p-8 rounded-3xl border shadow-sm">
-                            <h2 class="text-2xl font-bold mb-6">Finalizar Orçamento</h2>
-                            <div class="space-y-4 mb-6">
-                                <input placeholder="Nome Completo" value="${formData.name}" class="w-full border p-4 rounded-xl" oninput="updateFormData('name', this.value)">
-                                <input placeholder="CPF" value="${formData.cpf}" class="w-full border p-4 rounded-xl" oninput="updateFormData('cpf', this.value)">
-                                <input placeholder="CEP" value="${formData.cep}" class="w-full border p-4 rounded-xl" oninput="updateFormData('cep', this.value)">
-                                <input placeholder="WhatsApp" value="${formData.whatsapp}" class="w-full border p-4 rounded-xl" oninput="updateFormData('whatsapp', this.value)">
+                    <div class="max-w-5xl mx-auto">
+                        <button onclick="setCurrentView('shop')" class="mb-6 flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-semibold">
+                            <i data-lucide="arrow-left"></i> Voltar para a loja
+                        </button>
+                        
+                        <div class="grid lg:grid-cols-2 gap-8">
+                            <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                                <h2 class="text-2xl font-bold mb-2">Finalizar Orçamento</h2>
+                                <p class="text-slate-500 mb-6 text-sm">Preencha seus dados para enviarmos o orçamento completo via WhatsApp.</p>
+                                
+                                <div class="space-y-4 mb-8">
+                                    <div>
+                                        <label class="block text-sm font-bold text-slate-700 mb-1">Nome Completo *</label>
+                                        <input type="text" placeholder="Ex: João da Silva" value="${formData.name}" class="w-full border-2 border-slate-200 p-4 rounded-xl focus:border-emerald-500 focus:ring-0 outline-none transition-colors" oninput="updateFormData('name', this.value)">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-bold text-slate-700 mb-1">CPF *</label>
+                                            <input type="text" placeholder="000.000.000-00" value="${formData.cpf}" class="w-full border-2 border-slate-200 p-4 rounded-xl focus:border-emerald-500 focus:ring-0 outline-none transition-colors" oninput="updateFormData('cpf', this.value)">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-bold text-slate-700 mb-1">CEP *</label>
+                                            <input type="text" placeholder="00000-000" value="${formData.cep}" class="w-full border-2 border-slate-200 p-4 rounded-xl focus:border-emerald-500 focus:ring-0 outline-none transition-colors" oninput="updateFormData('cep', this.value)">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold text-slate-700 mb-1">WhatsApp *</label>
+                                        <input type="tel" placeholder="(00) 00000-0000" value="${formData.whatsapp}" class="w-full border-2 border-slate-200 p-4 rounded-xl focus:border-emerald-500 focus:ring-0 outline-none transition-colors" oninput="updateFormData('whatsapp', this.value)">
+                                    </div>
+                                </div>
+
+                                <h3 class="text-lg font-bold mb-4">Forma de Pagamento</h3>
+                                <div class="flex gap-4">
+                                    <button onclick="setPayment('pix')" class="flex-1 p-4 rounded-xl border-2 font-bold flex flex-col items-center gap-2 transition-colors ${paymentPreference === 'pix' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}">
+                                        <i data-lucide="banknote" class="${paymentPreference === 'pix' ? 'text-emerald-600' : ''}"></i> PIX
+                                    </button>
+                                    <button onclick="setPayment('card')" class="flex-1 p-4 rounded-xl border-2 font-bold flex flex-col items-center gap-2 transition-colors ${paymentPreference === 'card' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}">
+                                        <i data-lucide="credit-card" class="${paymentPreference === 'card' ? 'text-emerald-600' : ''}"></i> Cartão (+4,98%)
+                                    </button>
+                                </div>
+                                
+                                <button onclick="handleCheckout()" class="w-full mt-8 bg-emerald-600 hover:bg-emerald-700 transition-colors text-white p-4 rounded-xl font-bold text-lg flex justify-center items-center gap-2 shadow-lg shadow-emerald-600/30">
+                                    Enviar para WhatsApp <i data-lucide="send" class="w-5 h-5"></i>
+                                </button>
                             </div>
-                            <div class="flex gap-4">
-                                <button onclick="setPayment('pix')" class="flex-1 p-4 rounded-xl border-2 font-bold ${paymentPreference === 'pix' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200'}">PIX</button>
-                                <button onclick="setPayment('card')" class="flex-1 p-4 rounded-xl border-2 font-bold ${paymentPreference === 'card' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200'}">Cartão (+4,98%)</button>
-                            </div>
-                            <button onclick="handleCheckout()" class="w-full mt-6 bg-emerald-600 text-white p-4 rounded-xl font-bold">Finalizar Orçamento</button>
-                        </div>
-                        <div class="bg-slate-900 text-white p-8 rounded-3xl h-fit">
-                            <h2 class="text-xl font-bold mb-6">Resumo do Pedido</h2>
-                            <div class="space-y-3 mb-6">${cart.map(i => `<div class="flex justify-between border-b border-slate-700 pb-2"><span>${i.quantity}x ${i.name}</span><span class="font-bold">${formatCurrency(i.price * i.quantity)}</span></div>`).join('')}</div>
-                            <div class="space-y-2 text-slate-300">
-                                <div class="flex justify-between"><span>Subtotal</span><span>${formatCurrency(subtotal)}</span></div>
-                                <div class="flex justify-between text-emerald-400"><span>Taxa ${paymentPreference === 'card' ? '(4,98%)' : '(0%)'}</span><span>${formatCurrency(tax)}</span></div>
-                                <div class="flex justify-between text-white text-2xl font-bold pt-4 border-t border-slate-700"><span>Total</span><span>${formatCurrency(total)}</span></div>
+
+                            <div class="bg-slate-900 text-white p-8 rounded-3xl h-fit sticky top-24 shadow-xl">
+                                <h2 class="text-xl font-bold mb-6 flex items-center gap-2"><i data-lucide="receipt"></i> Resumo do Pedido</h2>
+                                ${cart.length === 0 
+                                    ? '<p class="text-slate-400 italic mb-6">Seu carrinho está vazio.</p>' 
+                                    : `<div class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                                        ${cart.map(i => `
+                                            <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+                                                <div class="flex flex-col">
+                                                    <span class="font-semibold">${i.name}</span>
+                                                    <span class="text-sm text-slate-400">Qtd: ${i.quantity}</span>
+                                                </div>
+                                                <span class="font-bold text-emerald-400">${formatCurrency(i.price * i.quantity)}</span>
+                                            </div>
+                                        `).join('')}
+                                       </div>`
+                                }
+                                <div class="space-y-3 text-slate-300 bg-slate-800 p-4 rounded-xl">
+                                    <div class="flex justify-between items-center"><span>Subtotal</span><span class="font-semibold">${formatCurrency(subtotal)}</span></div>
+                                    <div class="flex justify-between items-center text-rose-400"><span>Acréscimo ${paymentPreference === 'card' ? '(4,98%)' : '(0%)'}</span><span class="font-semibold">${formatCurrency(tax)}</span></div>
+                                    <div class="flex justify-between items-center text-white text-2xl font-bold pt-4 border-t border-slate-700 mt-2"><span>Total</span><span class="text-emerald-400">${formatCurrency(total)}</span></div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -118,12 +237,32 @@
         }
 
         function renderCartItems() {
-            document.getElementById('cart-items').innerHTML = cart.map(i => `
-                <div class="flex justify-between items-center border-b pb-2">
-                    <div><p class="font-bold">${i.name}</p><div class="flex items-center gap-2"><button onclick="updateQty(${i.id}, -1)"><i data-lucide="minus" class="w-4"></i></button><span>${i.quantity}</span><button onclick="updateQty(${i.id}, 1)"><i data-lucide="plus" class="w-4"></i></button></div></div>
-                    <button onclick="removeFromCart(${i.id})"><i data-lucide="trash-2" class="text-red-500"></i></button>
-                </div>
-            `).join('');
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-slate-400 space-y-4 mt-10">
+                        <i data-lucide="shopping-cart" class="w-16 h-16 opacity-20"></i>
+                        <p>Seu carrinho está vazio.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map(i => `
+                    <div class="flex justify-between items-center bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div>
+                            <p class="font-bold text-slate-800">${i.name}</p>
+                            <p class="text-emerald-600 font-semibold text-sm mb-2">${formatCurrency(i.price)}</p>
+                            <div class="flex items-center gap-3 bg-white border border-slate-200 rounded-lg w-fit p-1">
+                                <button onclick="updateQty(${i.id}, -1)" class="p-1 hover:bg-slate-100 rounded text-slate-600"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                                <span class="font-bold w-4 text-center">${i.quantity}</span>
+                                <button onclick="updateQty(${i.id}, 1)" class="p-1 hover:bg-slate-100 rounded text-slate-600"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${i.id})" class="p-2 hover:bg-red-50 rounded-lg transition-colors group">
+                            <i data-lucide="trash-2" class="text-red-400 group-hover:text-red-600"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
             lucide.createIcons();
         }
 
@@ -132,40 +271,115 @@
             const exists = cart.find(i => i.id === id);
             if (exists) exists.quantity++; else cart.push({...prod, quantity: 1});
             render();
+            
+            // Notificação visual
             const n = document.createElement('div');
-            n.className = 'bg-emerald-600 text-white p-4 rounded-xl shadow-lg animate-bounce';
-            n.innerHTML = `<i data-lucide="check-circle" class="inline mr-2"></i> ${prod.name} adicionado!`;
-            document.getElementById('notification-container').appendChild(n);
-            setTimeout(() => n.remove(), 3000);
+            n.className = 'bg-emerald-600 text-white p-4 rounded-xl shadow-lg border border-emerald-500 flex items-center gap-3 transform transition-all translate-x-0 duration-300';
+            n.innerHTML = `<i data-lucide="check-circle"></i> <div><p class="font-bold text-sm">Adicionado!</p><p class="text-xs text-emerald-100">${prod.name}</p></div>`;
+            
+            const container = document.getElementById('notification-container');
+            container.appendChild(n);
             lucide.createIcons();
+            
+            setTimeout(() => {
+                n.classList.add('opacity-0', 'translate-x-full');
+                setTimeout(() => n.remove(), 300);
+            }, 3000);
         }
 
-        function updateQty(id, d) { const item = cart.find(i => i.id === id); if(item) { item.quantity = Math.max(1, item.quantity + d); render(); } }
-        function removeFromCart(id) { cart = cart.filter(i => i.id !== id); render(); }
-        function setPayment(p) { paymentPreference = p; render(); }
-        function setCurrentView(v) { currentView = v; setIsCartOpen(false); render(); }
-        function setIsCartOpen(s) { document.getElementById('cart-overlay').classList.toggle('hidden', !s); }
-        function handleCartCheckout() { setIsCartOpen(false); setCurrentView('checkout'); }
+        function updateQty(id, d) { 
+            const item = cart.find(i => i.id === id); 
+            if(item) { 
+                item.quantity = Math.max(1, item.quantity + d); 
+                render(); 
+            } 
+        }
+        
+        function removeFromCart(id) { 
+            cart = cart.filter(i => i.id !== id); 
+            render(); 
+        }
+        
+        function setPayment(p) { 
+            paymentPreference = p; 
+            render(); 
+        }
+        
+        function setCurrentView(v) { 
+            currentView = v; 
+            setIsCartOpen(false); 
+            window.scrollTo(0, 0);
+            render(); 
+        }
+        
+        function setIsCartOpen(s) { 
+            document.getElementById('cart-overlay').classList.toggle('hidden', !s); 
+        }
+        
+        function handleCartCheckout() { 
+            if(cart.length === 0) {
+                alert("Adicione pelo menos um item ao carrinho antes de prosseguir.");
+                return;
+            }
+            setIsCartOpen(false); 
+            setCurrentView('checkout'); 
+        }
 
         function handleCheckout() {
+            // Validações
+            if(cart.length === 0) {
+                alert("Seu carrinho está vazio!");
+                return;
+            }
+            if(!formData.name || !formData.cpf || !formData.cep || !formData.whatsapp) {
+                alert("Por favor, preencha todos os campos obrigatórios (Nome, CPF, CEP e WhatsApp) para finalizar.");
+                return;
+            }
+
             const subtotal = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
             const tax = paymentPreference === 'card' ? subtotal * 0.0498 : 0;
             const total = subtotal + tax;
 
-            let text = `*Orçamento Th-FDrums*\n\n`;
-            text += `*Cliente:* ${formData.name} (CPF: ${formData.cpf})\n*CEP:* ${formData.cep}\n*WhatsApp:* ${formData.whatsapp}\n\n`;
-            text += `*Itens:*\n`;
-            cart.forEach(i => text += `• ${i.quantity}x ${i.name} (${formatCurrency(i.price * i.quantity)})\n`);
-            text += `\n*Pagamento:* ${paymentPreference === 'pix' ? 'PIX' : 'Cartão (+4,98%)'}\n`;
-            text += `*Subtotal:* ${formatCurrency(subtotal)}\n`;
-            text += `*Total Final:* ${formatCurrency(total)}\n\n`;
-            text += `Aguardo instruções de frete e pagamento.`;
+            // MENSAGEM COM EMOJIS ADICIONADA AQUI
+            let text = `🥁 *Orçamento Th-FDrums* 🥁\n\n`;
+            text += `👤 *Cliente:* ${formData.name}\n`;
+            text += `🪪 *CPF:* ${formData.cpf}\n`;
+            text += `📍 *CEP:* ${formData.cep}\n`;
+            text += `📱 *WhatsApp:* ${formData.whatsapp}\n\n`;
+            text += `📦 *Itens do Pedido:*\n`;
+            
+            cart.forEach(i => text += ` ▫️ ${i.quantity}x ${i.name} (${formatCurrency(i.price * i.quantity)})\n`);
+            
+            text += `\n💳 *Forma de Pagamento:* ${paymentPreference === 'pix' ? 'PIX ❇️' : 'Cartão (+4,98%) 💳'}\n`;
+            text += `📊 *Subtotal:* ${formatCurrency(subtotal)}\n`;
+            if(tax > 0) text += `📈 *Acréscimo Cartão:* ${formatCurrency(tax)}\n`;
+            text += `💰 *Total Final:* ${formatCurrency(total)}\n\n`;
+            text += `🚚 Aguardo instruções para o cálculo do frete e pagamento.`;
 
+            // Abre o link do WhatsApp
             window.open(`https://api.whatsapp.com/send?phone=5521964809638&text=${encodeURIComponent(text)}`);
         }
 
+        // Inicialização
         render();
     </script>
+    
+    <style>
+        /* Ajuste fino para barra de rolagem customizada */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
 </body>
 </html>
-
